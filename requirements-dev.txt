@@ -1,5 +1,5 @@
 # Lint + unit tests + UI smoke tests. No torch or model needed.
-streamlit>=1.50
+streamlit>=1.65.0
 pandas
 python-docx
 PyMuPDF
