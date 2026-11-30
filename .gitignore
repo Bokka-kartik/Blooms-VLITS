@@ -10,3 +10,18 @@ env/
 *.log
 .DS_Store
 Thumbs.db
+
+# Model checkpoint (download separately)
+fine_tuned_bert_bloom_taxonomy/
+
+# Runtime output: files already in the repo stay tracked, new ones are ignored
+data/papers/*
+data/uploads/*
+evaluation_results.csv
+
+# Tooling caches
+.pytest_cache/
+.ruff_cache/
+
+# Office lock files
+~$*

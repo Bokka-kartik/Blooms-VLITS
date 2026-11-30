@@ -1,0 +1,9 @@
+# Lint + unit tests + UI smoke tests. No torch or model needed.
+streamlit>=1.50
+pandas
+python-docx
+PyMuPDF
+bcrypt
+pytest
+ruff
+pre-commit

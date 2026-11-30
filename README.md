@@ -1,239 +1,125 @@
 # Blooms-VLITS
 
-An educational NLP system for classifying engineering questions using a fine-tuned BERT model and generating exam question papers based on Bloom's Taxonomy distributions.
+[![CI](https://github.com/Bokka-kartik/Blooms-VLITS/actions/workflows/ci.yml/badge.svg)](https://github.com/Bokka-kartik/Blooms-VLITS/actions/workflows/ci.yml)
+[![Python](https://img.shields.io/badge/python-3.10%2B-blue)](https://www.python.org/)
+[![License](https://img.shields.io/badge/license-Apache%202.0-green)](LICENSE)
 
-[Live Demo](https://blooms-vlits-j8aodkrrjddn939dz94ajy.streamlit.app/) • [Research Paper](./Research%20Paper.pdf)
+An educational NLP system that classifies engineering questions with a fine-tuned BERT model and generates exam question papers to a chosen Bloom's Taxonomy distribution.
 
-![Project Screenshot](vignan.png)
+[Live Demo](https://blooms-vlits-j8aodkrrjddn939dz94ajy.streamlit.app/) • [User Guide](docs/USER_GUIDE.md) • [Contributing](CONTRIBUTING.md) • [Research Paper](docs/research-paper.pdf)
 
-## Overview
+> **New here?** Follow [Getting started](#getting-started), then press **Take the tour** in the app, or read the **[User Guide](docs/USER_GUIDE.md)**.
 
-Blooms-VLITS is designed to support assessment planning in academic settings by automating the classification of questions according to the Revised Bloom's Taxonomy. Instead of manually tagging each question, the system uses a fine-tuned transformer model to label it as one of six cognitive levels:
+| Sign in | Question banks |
+|---|---|
+| ![Sign-in page, light theme](assets/screenshots/sign-in-light.png) | ![Question banks page, light theme](assets/screenshots/question-banks-light.png) |
+| **Generate a paper (dark theme)** | **Built-in tour (dark theme)** |
+| ![Generate paper page, dark theme](assets/screenshots/generate-dark.png) | ![Quick tour dialog, dark theme](assets/screenshots/tour-dark.png) |
 
-- Remember
-- Understand
-- Apply
-- Analyze
-- Evaluate
-- Create
+## Why
 
-Once questions are classified, the application helps instructors generate balanced question papers by selecting a target distribution across Bloom levels and producing an exam document from a CSV dataset.
+Faculty have to make sure exam papers cover the right cognitive levels, from simple recall up to original work. Tagging a large question bank by hand is slow. Blooms-VLITS tags every question automatically with one of the six Revised Bloom's Taxonomy levels (**Remember, Understand, Apply, Analyze, Evaluate, Create**) and builds papers that match the mix you ask for.
 
-## Problem Statement
+## Features
 
-In many educational workflows, question design is still a manual, time-consuming task. Faculty members often need to ensure that exam questions align with learning outcomes, cognitive difficulty, and Bloom-level coverage. This becomes difficult when large question banks are involved and the distribution must be balanced across multiple cognitive levels.
+- **Upload question banks** from Word or PDF. You review what was found before anything is saved.
+- **Automatic classification** with a fine-tuned BERT model, run in batches with a progress bar.
+- **Paper generator** with presets (*Balanced*, *Foundational*, *Higher-order*) or custom percentages. A live plan shows whether the bank has enough questions at each level.
+- **In-app preview** and `.docx` download. No Microsoft Word needed, so it runs on any OS.
+- **Bank management**: Bloom coverage per subject, CSV download, multi-row delete.
+- **Accounts and roles**: bcrypt-hashed passwords. Admins manage banks; everyone can classify and generate.
+- **Light and dark themes** in a calm, classic palette (⋮ menu → Light / Dark / System).
+- **Guided tour** that walks new users through the workflow.
 
-## Solution
-
-Blooms-VLITS provides a complete workflow that:
-
-1. ingests question data from CSV files
-2. classifies each question using a BERT-based model
-3. stores and manages the dataset
-4. lets admins upload or edit questions
-5. allows students or faculty to configure Bloom-level distributions
-6. generates a structured question paper document automatically
-
-## Key Features
-
-- BERT-based Bloom's Taxonomy classification
-- CSV questionnaire upload and processing
-- Admin dashboard for dataset management
-- Student/user dashboard for question paper generation
-- Authentication and role-based access
-- Bloom distribution-based question selection
-- Auto-generated `.docx` question papers
-- Research paper included in the repository
-- Streamlit web application for easy deployment and demo use
-
-## How It Works
-
-```text
-Input Questions
-      ↓
-CSV Processing / Question Upload
-      ↓
-BERT-based Classification Model
-      ↓
-Bloom's Taxonomy Labeling
-      ↓
-Configured Bloom-Level Distribution
-      ↓
-Question Paper Generation
-      ↓
-Generated Exam Document
-```
-
-The workflow is implemented across multiple modules, including dataset management, classification, authentication, dashboards, and paper generation.
-
-## Tech Stack
-
-### Frontend / App UI
-- Streamlit
-- Python
-
-### NLP / ML
-- BERT
-- Hugging Face Transformers
-- PyTorch
-
-### Data and Processing
-- pandas
-- CSV-based question datasets
-- python-docx for generated exam output
-
-### Authentication / Local Storage
-- SQLite database
-- bcrypt password hashing
-
-## Project Structure
-
-```text
-Blooms-VLITS/
-├── admin_dashboard.py
-├── app.py
-├── auth.py
-├── classifier.py
-├── dataset/
-│   └── total.csv
-├── generated_papers/
-├── generate_paper.py
-├── inference.py
-├── main.py
-├── process_upload.py
-├── README.md
-├── requirements.txt
-├── Research Paper.pdf
-├── Screenshot 2025-07-07 215333.png
-├── test_model.py
-├── train_model.py
-├── uploads/
-├── user_dashboard.py
-├── vignan.png
-├── LICENSE
-├── .gitignore
-└── new_database.db   # created locally during runtime
-```
-
-## Installation & Setup
-
-### 1. Clone the repository
+## Getting started
 
 ```bash
 git clone https://github.com/Bokka-kartik/Blooms-VLITS.git
 cd Blooms-VLITS
-```
-
-### 2. Create a virtual environment
-
-```bash
 python -m venv venv
-```
-
-On Windows:
-
-```bash
-venv\Scripts\activate
-```
-
-On macOS/Linux:
-
-```bash
-source venv/bin/activate
-```
-
-### 3. Install dependencies
-
-```bash
+venv\Scripts\activate            # macOS/Linux: source venv/bin/activate
 pip install -r requirements.txt
-```
-
-## Model Setup
-
-This project depends on a locally trained model directory named:
-
-```text
-fine_tuned_bert_bloom_taxonomy
-```
-
-The repository does not include the trained model checkpoint because it is large. You must download it from the provided Google Drive link and place it in the project directory in the expected folder structure before running the classification pipeline.
-
-> The model file is intentionally external because the trained checkpoint is too large to be stored directly in the Git repository.
-
-### Example structure
-
-```text
-Blooms-VLITS/
-├── fine_tuned_bert_bloom_taxonomy/
-│   ├── config.json
-│   ├── tokenizer_config.json
-│   ├── vocab.txt
-│   ├── model.safetensors
-│   └── ...
-```
-
-Google Drive link:
-
-[Download model checkpoint](https://drive.google.com/drive/folders/1-gOBLCihfu37dRkehKQCXRUwhLKZRuyH?usp=sharing)
-
-## Running the Application
-
-Start the app from the project root:
-
-```bash
 streamlit run main.py
 ```
 
-The login page will load first. Users can register or log in as an admin or a normal user.
+Open the URL Streamlit prints (usually <http://localhost:8501>), create an account and press **Take the tour**.
 
-## Using the Application
+### Model setup
 
-### Admin workflow
-- upload CSV datasets
-- review or manage question entries
-- maintain subject-specific question banks
-- track uploads and generated content
+The trained checkpoint is too large for Git. [Download it](https://drive.google.com/drive/folders/1-gOBLCihfu37dRkehKQCXRUwhLKZRuyH?usp=sharing) and place the folder in the project root:
 
-### User workflow
-- select a subject dataset
-- configure Bloom-level distribution
-- generate a question paper
-- download or review the generated exam document
+```text
+Blooms-VLITS/
+└── fine_tuned_bert_bloom_taxonomy/
+    ├── config.json
+    ├── model.safetensors
+    ├── tokenizer_config.json
+    └── vocab.txt
+```
 
-## Demo
+Without the model the app still runs: you can sign in, browse banks and generate papers from the bundled `total` bank. Uploading and classifying show a notice until the model is installed.
 
-A live demo of the application is available here:
+## Project structure
 
-[Streamlit Live Demo](https://blooms-vlits-j8aodkrrjddn939dz94ajy.streamlit.app/)
+```text
+Blooms-VLITS/
+├── main.py                 # entry point: streamlit run main.py
+├── blooms/                 # core logic, no Streamlit (unit-tested)
+│   ├── paths.py            #   every file location, resolved from the repo root
+│   ├── db.py               #   SQLite: users (bcrypt), upload & paper history
+│   ├── datasets.py         #   question banks: one CSV per subject
+│   ├── extract.py          #   read questions from .docx / .pdf
+│   ├── question_text.py    #   strip numbering, detect difficulty
+│   ├── bloom_levels.py     #   the six levels, label normalization
+│   ├── classifier.py       #   BERT model, loaded lazily on first use
+│   └── paper.py            #   pick questions by Bloom mix, write .docx
+├── ui/                     # Streamlit pages
+│   ├── login.py            #   landing page + sign in / create account
+│   ├── admin.py            #   question banks, upload, add, history
+│   ├── user.py             #   generate paper, classify, my papers
+│   ├── tour.py             #   step-by-step walkthrough dialog
+│   └── widgets.py          #   shared header, tables, styles
+├── data/
+│   ├── datasets/total.csv  # bundled bank (~700 engineering questions)
+│   ├── uploads/            # files admins uploaded
+│   └── papers/             # generated papers
+├── scripts/                # train_model.py, evaluate_model.py, classify.py
+├── tests/                  # pytest: logic + headless UI smoke tests
+├── docs/                   # USER_GUIDE.md, research-paper.pdf
+├── assets/                 # logo, screenshots
+├── .streamlit/config.toml  # light & dark theme
+└── .github/                # CI, Dependabot, PR / issue templates
+```
+
+The SQLite database is created at `data/app.db` on first run (git-ignored).
+
+## Testing
+
+```bash
+pip install -r requirements-dev.txt
+ruff check .   # lint
+pytest         # 100+ tests, about 20 s, no model needed
+```
+
+The tests cover the core logic, and they also drive the real Streamlit app headlessly: sign-up, sign-in errors, generating a paper, and rendering every page. [GitHub Actions](.github/workflows/ci.yml) runs the same checks on every pull request (Python 3.10 and 3.12), and [Dependabot](.github/dependabot.yml) opens weekly dependency PRs.
+
+## Model training
+
+```bash
+pip install -r requirements.txt
+python scripts/train_model.py        # fine-tune bert-base-uncased on data/datasets/total.csv
+python scripts/evaluate_model.py     # accuracy + confusion matrix on a sample
+python scripts/classify.py "Explain the working of a transformer."
+```
 
 ## Research
 
-This project is associated with a research paper included in the repository:
+The methodology and educational motivation are described in the [research paper](docs/research-paper.pdf).
 
-[Research Paper](./Research%20Paper.pdf)
+## Contributing
 
-The paper documents the motivation, methodology, and educational focus behind using NLP and Bloom's taxonomy for automated assessment support.
-
-## Future Improvements
-
-- add a more robust model training pipeline with validation metrics
-- integrate a larger and more diverse question dataset
-- improve UI/UX for admins and faculty users
-- add PDF export and better document formatting
-- add REST API support for integration with other education platforms
-- provide automatic dataset cleaning and labeling workflows
+Pull requests and issues are welcome. Please read **[CONTRIBUTING.md](CONTRIBUTING.md)** for setup, coding standards and the PR checklist.
 
 ## License
 
-This project is licensed under the Apache License 2.0.
-
-See [LICENSE](LICENSE) for details.
-
-## Contributions
-
-Pull requests and issues are welcome. Contributions that improve the NLP workflow, question generation logic, or usability are encouraged.
-
-
-
-
-
+Apache License 2.0. See [LICENSE](LICENSE).

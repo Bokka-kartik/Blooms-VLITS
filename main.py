@@ -1,228 +1,39 @@
-# import streamlit as st
-# from auth import authenticate_user, register_user
-
-# st.set_page_config(page_title="AI Question Bank System", layout="wide")
-
-# if "logged_in" not in st.session_state:
-#     st.session_state["logged_in"] = False
-
-# if not st.session_state["logged_in"]:
-#     col1,col2=st.columns(2)
-#     with col1:
-#         st.image("vignan.png",use_container_width=True)
-#     with col2:
-#         st.title("Vignan Automated Question Bank System")
-
-#         tab1, tab2 = st.tabs(["***Login***", "***Sign Up***"])
-
-#         with tab1:
-#             username = st.text_input("Username")
-#             password = st.text_input("Password", type="password")
-#             if st.button("Login"):
-#                 role = authenticate_user(username, password)
-#                 if role:
-#                     st.session_state["logged_in"] = True
-#                     st.session_state["username"] = username
-#                     st.session_state["role"] = role
-#                     st.rerun()
-#                 else:
-#                     st.error("Invalid username or password!")
-
-#         with tab2:
-#             new_username = st.text_input("New Username")
-#             new_password = st.text_input("New Password", type="password")
-#             role = st.selectbox("Role", ["user", "admin"])
-#             if st.button("Register"):
-#                 if register_user(new_username, new_password, role):
-#                     st.success("✅ Registration Successful! You can now log in.")
-#                 else:
-#                     st.error("⚠️ Username already exists!")
-
-# else:
-#     if st.session_state["role"] == "admin":
-#         import admin_dashboard
-#         admin_dashboard.show_admin_dashboard()
-#     else:
-#         import user_dashboard
-#         user_dashboard.show_user_dashboard()
-# import streamlit as st
-# from auth import authenticate_user, register_user
-
-# st.set_page_config(page_title="AI Question Bank System", layout="wide")
-
-# # Custom CSS for fixing scrolling and button styling
-# st.markdown(
-#     """
-#     <style>
-#         /* Fix image scrolling issue */
-#         .stImage img {
-#             height: 700px !important; /* Adjust as needed */
-#             object-fit: cover;
-#         }
-
-#         /* Rounded buttons and hover effect */
-#         div.stButton > button {
-#             border-radius: 25px; /* Rounded corners */
-#             background-color: #009999; /* Initial button color */
-#             color: white;
-#             padding: 10px 20px;
-#             border: none;
-#             transition: background-color 0.3s ease;
-#         }
-
-#         /* Hover effect */
-#         div.stButton > button:hover {
-#             background-color: red !important; /* Change to red on hover */
-#             color: white !important;
-#         }
-#     </style>
-#     """,
-#     unsafe_allow_html=True
-# )
-
-# # Session State for Login
-# if "logged_in" not in st.session_state:
-#     st.session_state["logged_in"] = False
-
-# if not st.session_state["logged_in"]:
-#     col1, col2 = st.columns(2)
-    
-#     with col1:
-#         st.image("vignan.png", use_container_width=True)
-
-#     with col2:
-#         st.title("Vignan Automated Question Bank System")
-
-#         tab1, tab2 = st.tabs(["***Login***", "***Sign Up***"])
-
-#         with tab1:
-#             username = st.text_input("Username")
-#             password = st.text_input("Password", type="password")
-#             if st.button("Login"):
-#                 role = authenticate_user(username, password)
-#                 if role:
-#                     st.session_state["logged_in"] = True
-#                     st.session_state["username"] = username
-#                     st.session_state["role"] = role
-#                     st.rerun()
-#                 else:
-#                     st.error("Invalid username or password!")
-
-#         with tab2:
-#             new_username = st.text_input("New Username")
-#             new_password = st.text_input("New Password", type="password")
-#             role = st.selectbox("Role", ["user", "admin"])
-#             if st.button("Register"):
-#                 if register_user(new_username, new_password, role):
-#                     st.success("✅ Registration Successful! You can now log in.")
-#                 else:
-#                     st.error("⚠️ Username already exists!")
-
-# else:
-#     if st.session_state["role"] == "admin":
-#         import admin_dashboard
-#         admin_dashboard.show_admin_dashboard()
-#     else:
-#         import user_dashboard
-#         user_dashboard.show_user_dashboard()
+"""Blooms-VLITS entry point:  streamlit run main.py"""
 import streamlit as st
-from auth import authenticate_user, register_user
 
-st.set_page_config(page_title="AI Question Bank System", layout="wide")
+from blooms import db, paths
+from ui import admin, login, user
+from ui.tour import tour_button
+from ui.widgets import apply_style
 
-# Custom CSS for fixing scrolling, button styling, and centering buttons
-st.markdown(
-    """
-    <style>
-        /* Fix image scrolling issue */
-        .stImage img {
-            height: 400px !important;
-            object-fit: cover;
-        }
+st.set_page_config(page_title="Blooms-VLITS", page_icon=":material/school:", layout="wide")
 
-        /* Button Styling: Same size, rounded, and centered */
-        .custom-button {
-            display: flex;
-            justify-content: center;
-        }
 
-        div.stButton > button {
-            width: 200px !important;  /* Fixed width */
-            height: 45px !important;  /* Fixed height */
-            border-radius: 25px !important; /* Rounded corners */
-            background-color: #009999 !important; /* Initial button color */
-            color: black !important;
-            font-color:black;
-            font-size: 16px !important;
-            font-weight: bold !important;
-            border: none !important;
-            transition: background-color 0.3s ease-in-out;
-        }
+@st.cache_resource
+def _setup() -> None:
+    paths.ensure_dirs()
+    db.init_db()
 
-        /* Hover effect */
-        div.stButton > button:hover {
-            background-color: red !important; /* Change to red on hover */
-            color: black !important;
-        }
-    </style>
-    """,
-    unsafe_allow_html=True
-)
 
-# Session State for Login
-if "logged_in" not in st.session_state:
-    st.session_state["logged_in"] = False
+_setup()
+apply_style()
+st.logo(str(paths.ROOT / "assets" / "logo.svg"), size="large")
 
-if not st.session_state["logged_in"]:
-    col1, col2 = st.columns(2)
-
-    with col1:
-        st.image("vignan.png", use_container_width=True)
-
-    with col2:
-        st.title("Vignan Automated Question Bank System")
-
-        tab1, tab2 = st.tabs(["***Login***", "***Sign Up***"])
-
-        with tab1:
-            username = st.text_input("Username")
-            password = st.text_input("Password", type="password")
-
-            # Centered button
-            col_btn = st.columns([1, 2, 1])  # Empty space on both sides
-            with col_btn[1]:
-                st.markdown('<div class="custom-button">', unsafe_allow_html=True)
-                if st.button("Login"):
-                    role = authenticate_user(username, password)
-                    if role:
-                        st.session_state["logged_in"] = True
-                        st.session_state["username"] = username
-                        st.session_state["role"] = role
-                        st.rerun()
-                    else:
-                        st.error("Invalid username or password!")
-                st.markdown("</div>", unsafe_allow_html=True)
-
-        with tab2:
-            new_username = st.text_input("New Username")
-            new_password = st.text_input("New Password", type="password")
-            role = st.selectbox("Role", ["user", "admin"])
-
-            # Centered button
-            col_btn = st.columns([1, 2, 1])
-            with col_btn[1]:
-                st.markdown('<div class="custom-button">', unsafe_allow_html=True)
-                if st.button("Register"):
-                    if register_user(new_username, new_password, role):
-                        st.success("✅ Registration Successful! You can now log in.")
-                    else:
-                        st.error("⚠️ Username already exists!")
-                st.markdown("</div>", unsafe_allow_html=True)
-
+if "username" not in st.session_state:
+    page = st.navigation([st.Page(login.render, title="Sign in", icon=":material/login:")], position="hidden")
 else:
-    if st.session_state["role"] == "admin":
-        import admin_dashboard
-        admin_dashboard.show_admin_dashboard()
-    else:
-        import user_dashboard
-        user_dashboard.show_user_dashboard()
+    role = st.session_state["role"]
+    sections = {"Papers": user.PAGES}
+    if role == "admin":
+        sections = {"Question banks": admin.PAGES, **sections}
+    page = st.navigation(sections)
+
+    with st.sidebar:
+        st.caption(f":material/person: Signed in as **{st.session_state['username']}** · {role}")
+        tour_button(role, key="tour_sidebar")
+        if st.button("Sign out", icon=":material/logout:", width="stretch"):
+            st.session_state.clear()
+            st.rerun()
+        st.caption(":material/contrast: Light or dark: ⋮ menu, top right")
+
+page.run()
