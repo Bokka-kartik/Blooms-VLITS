@@ -1,0 +1,21 @@
+[project]
+name = "blooms-vlits"
+version = "0.1.0"
+description = "Bloom's Taxonomy question classifier and question paper generator"
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+
+[tool.ruff]
+line-length = 120
+target-version = "py310"
+extend-exclude = ["venv", "env", "fine_tuned_bert_bloom_taxonomy"]
+
+[tool.ruff.lint]
+# Pyflakes (real bugs: undefined names, unused/duplicate imports) + pycodestyle errors.
+# Tighten over time as the legacy commented-out code is cleaned up.
+select = ["F", "E9", "E7", "W6"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]

@@ -1,8 +1,8 @@
-streamlit
+streamlit>=1.50
 torch>=2.5
 transformers>=4.30
 pandas
-scikit-learn
-spacy
-nltk
 python-docx
+PyMuPDF
+bcrypt
+scikit-learn  # only for scripts/train_model.py

@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="240" height="40" viewBox="0 0 240 40">
+  <g fill="none" stroke="#5A9590" stroke-width="2" stroke-linejoin="round" stroke-linecap="round">
+    <path d="M6 10 C11 8 16 8 20 11 V31 C16 28 11 28 6 30 Z"/>
+    <path d="M34 10 C29 8 24 8 20 11 V31 C24 28 29 28 34 30 Z"/>
+    <path d="M24 16 h6 M24 20 h6 M24 24 h4"/>
+  </g>
+  <text x="44" y="27" font-family="Georgia, 'Source Serif Pro', 'Times New Roman', serif" font-size="20"
+        fill="#5A9590" letter-spacing="0.3">Blooms-VLITS</text>
+</svg>

@@ -1,0 +1,40 @@
+# Classic academic theme. Users switch Light / Dark / System from the ⋮ menu (top right).
+
+[client]
+toolbarMode = "viewer"
+
+[server]
+maxUploadSize = 20
+
+[theme]
+font = "sans-serif"
+headingFont = "serif"
+baseRadius = "0.4rem"
+buttonRadius = "0.4rem"
+showWidgetBorder = true
+
+[theme.light]
+primaryColor = "#2F6F6A"
+backgroundColor = "#FAF8F3"
+secondaryBackgroundColor = "#F0ECE3"
+textColor = "#1F2A44"
+linkColor = "#2F6F6A"
+borderColor = "#DDD6C8"
+dataframeHeaderBackgroundColor = "#F0ECE3"
+
+[theme.light.sidebar]
+backgroundColor = "#F3EFE6"
+secondaryBackgroundColor = "#E9E3D7"
+
+[theme.dark]
+primaryColor = "#4A8680"
+backgroundColor = "#1E1F22"
+secondaryBackgroundColor = "#2A2B2F"
+textColor = "#E8E6E1"
+linkColor = "#7FB5AE"
+borderColor = "#3A3B40"
+dataframeHeaderBackgroundColor = "#2A2B2F"
+
+[theme.dark.sidebar]
+backgroundColor = "#191A1D"
+secondaryBackgroundColor = "#26272B"

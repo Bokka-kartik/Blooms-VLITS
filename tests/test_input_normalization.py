@@ -1,7 +1,7 @@
 import unittest
 
-from bloom_levels import normalize_bloom_level
-from question_text import strip_question_number
+from blooms.bloom_levels import normalize_bloom_level
+from blooms.question_text import strip_question_number
 
 
 class BloomLevelTests(unittest.TestCase):
