@@ -83,7 +83,8 @@
   #notes .active { visibility: visible }
   #notes p { margin: 0; max-width: 74ch }
   code { font: .93em var(--mono); color: var(--accent) }
-  .step { scroll-margin-top: var(--clearance, 8px) }
+  .pinned { position: sticky; top: 0; z-index: 2 }
+  summary, .step { scroll-margin-top: var(--clearance, 8px) }
   #chart { --caption: clamp(204px, 28%, 260px) }
   .columns, .step {
     display: grid; grid-template-columns: var(--caption) repeat(var(--lanes), minmax(0, 1fr));
@@ -196,8 +197,8 @@
     .map { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(3,minmax(58px,auto)); gap: 18px 0 }
     .station { width: min(72%, 135px); min-height: 54px }
     [data-actor="You"] { grid-area: 1 / 1 }
-    [data-actor="Page"] { grid-area: 1 / 2 }
-    [data-actor="Bank"] { grid-area: 2 / 1 }
+    [data-actor="Page"] { grid-area: 2 / 1 }
+    [data-actor="Bank"] { grid-area: 1 / 2 }
     [data-actor="Engine"] { grid-area: 2 / 2 }
     [data-actor="History"] { grid-area: 3 / 1 }
     [data-actor="File"] { grid-area: 3 / 2 }
@@ -421,6 +422,17 @@
     length = route.getTotalLength();
     drawParcel();
   }
+  // Keep the explanation visible when readers select a later step.
+  const story = get(".story");
+  function fitStory() {
+    const height = story.offsetHeight;
+    const fits = height * 2 < innerHeight;
+    story.classList.toggle("pinned", fits);
+    get("details").style.setProperty("--clearance", (fits ? height + 8 : 8) + "px");
+  }
+  window.addEventListener("resize", fitStory);
+  new ResizeObserver(fitStory).observe(story);
+
   const observer = new ResizeObserver(drawMap);
   observer.observe(map);
   for (const station of stations.values()) observer.observe(station);
