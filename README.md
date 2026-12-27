@@ -8,6 +8,9 @@ An educational NLP system that classifies engineering questions with a fine-tune
 
 [Live Demo](https://blooms-vlits-j8aodkrrjddn939dz94ajy.streamlit.app/) • [User Guide](docs/USER_GUIDE.md) • [Contributing](CONTRIBUTING.md) • [Research Paper](docs/research-paper.pdf)
 
+**[Open interactive walkthrough](docs/architecture/walkthrough.html)** · Follow seven questions from Bloom’s mix to a Word paper, or see why generation stops.
+On GitHub, select **Download raw file** (the down arrow), open the saved `walkthrough.html` in your browser, then press **Play**. From a checkout, open `docs/architecture/walkthrough.html` directly. It works offline.
+
 > **New here?** Follow [Getting started](#getting-started), then press **Take the tour** in the app, or read the **[User Guide](docs/USER_GUIDE.md)**.
 
 | Sign in | Question banks |
@@ -30,6 +33,18 @@ Faculty have to make sure exam papers cover the right cognitive levels, from sim
 - **Accounts and roles**: bcrypt-hashed passwords. Admins manage banks; everyone can classify and generate.
 - **Light and dark themes** in a calm, classic palette (⋮ menu → Light / Dark / System).
 - **Guided tour** that walks new users through the workflow.
+
+## How a paper comes together
+
+Streamlit checks the requested Bloom mix against a subject’s CSV bank. The generator samples questions and writes a Word document. SQLite keeps the path so you can find it again under **My papers**.
+
+[Open interactive walkthrough](docs/architecture/walkthrough.html) · [Architecture notes and source links](docs/architecture/README.md)
+
+<details>
+<summary>Static paper-generation diagram</summary>
+
+<img src="docs/architecture/overview.svg" width="580" alt="The Generate page checks a CSV bank, calls the paper generator and records the document path in SQLite.">
+</details>
 
 ## Getting started
 

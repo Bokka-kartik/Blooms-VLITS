@@ -1,0 +1,575 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'">
+<title>How seven questions become a paper · Blooms-VLITS</title>
+<style>
+  :root {
+    color-scheme: light;
+    --ink: #1f2a44;
+    --faint: #465268;
+    --accent: #2b6763;
+    --wash: #e0eeea;
+    --rail: #636f79;
+    --rule: #ddd6c8;
+    --paper: #faf8f3;
+    --soft: #f0ece3;
+    --focus: #23559b;
+    --mono: ui-monospace, "Cascadia Mono", Consolas, monospace;
+  }
+  * { box-sizing: border-box }
+  body {
+    margin: 0;
+    background: var(--paper);
+    color: var(--ink);
+    font: 1rem/1.45 "Segoe UI", system-ui, sans-serif;
+  }
+  main { width: min(100% - 64px, 960px); margin: 28px auto }
+  svg {
+    width: 20px; height: 20px; flex: none;
+    fill: none; stroke: currentColor; stroke-width: 1.8;
+    stroke-linecap: round; stroke-linejoin: round;
+  }
+  .mast, .tools, .brand, .scenario, .actions, button, label, .actor, .progress {
+    display: flex; align-items: center; gap: 8px;
+  }
+  .mast, .tools { justify-content: space-between; flex-wrap: wrap }
+  .mast { padding-bottom: 14px; border-bottom: 1px solid var(--rule) }
+  .brand { font: 600 1rem var(--mono) }
+  .brand svg { width: 26px; height: 26px; color: var(--accent) }
+  .mode { font: 600 .8125rem var(--mono); color: var(--faint); letter-spacing: .07em }
+  h1, h2 { font-family: Georgia, "Times New Roman", serif }
+  h1 { font-size: clamp(1.65rem, 4vw, 2.25rem); letter-spacing: -.035em; line-height: 1.18; margin: 22px 0 18px }
+  button, label {
+    cursor: pointer; justify-content: center; min-height: 46px;
+    border: 1px solid var(--rail); border-radius: 6px;
+    background: var(--paper); color: inherit; padding: 8px 14px;
+    font: 600 .9375rem/1.3 "Segoe UI", system-ui, sans-serif;
+    touch-action: manipulation;
+  }
+  .scenario { position: relative; gap: 0 }
+  .scenario input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0 }
+  label { border-radius: 0; color: var(--faint) }
+  label:first-of-type { border-radius: 6px 0 0 6px }
+  label:last-of-type { border-radius: 0 6px 6px 0 }
+  label + input + label { margin-left: -1px }
+  input:checked + label {
+    position: relative; border-color: var(--accent);
+    background: var(--wash); color: var(--accent); box-shadow: inset 0 0 0 1px;
+  }
+  :is(button, input + label):hover { background: var(--soft) }
+  button:focus-visible, input:focus-visible + label {
+    position: relative; z-index: 1; outline: 3px solid var(--focus); outline-offset: 3px;
+  }
+  #play { background: var(--accent); border-color: var(--accent); color: white; min-width: 104px }
+  #play:hover { background: #21504d }
+  #play svg { width: 17px; fill: currentColor; stroke: none }
+  button:disabled { cursor: default; color: var(--faint); background: var(--soft); border-color: var(--rule) }
+  .story {
+    display: grid; gap: 20px; grid-template-columns: 116px minmax(0, 1fr);
+    margin: 18px 0 12px; background: var(--soft); border-radius: 8px; padding: 18px 20px;
+  }
+  .progress { white-space: nowrap; flex-direction: column; align-items: stretch; padding-top: 4px; gap: 10px }
+  #count { font: 600 .9375rem var(--mono); color: var(--accent) }
+  .track { display: flex; gap: 3px; height: 5px }
+  .track span { flex: 1; background: #ddd6c8 }
+  .track .filled { background: var(--accent) }
+  h2 { font-size: 1.1875rem; line-height: 1.3; margin: 0 0 4px; letter-spacing: -.015em }
+  /* Reserve space for the longest explanation at the current text size. */
+  #notes { display: grid; overflow-wrap: anywhere }
+  #notes > div { grid-area: 1 / 1; visibility: hidden }
+  #notes .active { visibility: visible }
+  #notes p { margin: 0; max-width: 74ch }
+  code { font: .93em var(--mono); color: var(--accent) }
+  .pinned { position: sticky; top: 0; z-index: 2 }
+  summary, .step { scroll-margin-top: var(--clearance, 8px) }
+  #chart { --caption: clamp(204px, 28%, 260px) }
+  .columns, .step {
+    display: grid; grid-template-columns: var(--caption) repeat(var(--lanes), minmax(0, 1fr));
+    align-items: center; gap: 0;
+  }
+  .columns { font-size: .875rem; font-weight: 600; color: var(--faint); padding: 8px 0 10px }
+  .columns > span:first-child { padding-left: 12px }
+  .actor { flex-direction: column; gap: 4px }
+  .actor.current { color: var(--accent); font-weight: 700 }
+  .step {
+    width: 100%; min-height: 49px; position: relative; padding: 0;
+    text-align: left; border: 0; border-top: 1px solid var(--rule); border-radius: 0;
+    font-weight: 500; color: var(--faint);
+  }
+  .caption { display: flex; align-items: center; gap: 12px; padding: 6px 4px 6px 12px }
+  .index {
+    display: grid; place-items: center; min-width: 26px; height: 26px;
+    border-radius: 50%; border: 1px solid var(--rail); background: var(--paper);
+    font: 600 .875rem var(--mono);
+  }
+  .lane { height: 100%; display: grid; justify-items: center; grid-row: 1 }
+  .lane::before { content: ""; border-left: 1px dashed #ddd6c8 }
+  .signal {
+    display: flex; align-items: center; justify-content: space-between;
+    grid-row: 1; height: 2px; position: relative;
+    margin-inline: calc(50% / var(--span)); color: var(--rail);
+  }
+  .signal::before, .signal::after { flex: none }
+  .signal::before { content: ""; width: 8px; height: 8px; border-radius: 50%; background: currentColor; margin-left: -4px }
+  .signal .line { flex: 1; height: 100%; background: currentColor }
+  .signal::after { content: ""; border: 6px solid transparent; border-left: 10px solid currentColor; border-right: 0 }
+  .reverse { transform: scaleX(-1) }
+  .finished .index { background: var(--soft); color: var(--accent); border-color: var(--accent) }
+  .finished .signal { color: var(--accent) }
+  .step[aria-current] { background: var(--wash); color: var(--accent); font-weight: 700 }
+  .step[aria-current] .index { border: 0; background: var(--accent); color: white }
+  .step[aria-current] .signal { height: 4px; color: var(--accent) }
+  .step[aria-current] .signal::before { width: 12px; height: 12px; margin-left: -6px }
+  .step[aria-current] .signal::after { border-width: 8px 0 8px 13px }
+  .route { display: none }
+  footer { color: var(--faint); font-size: .875rem; border-top: 1px solid var(--rule); padding: 14px 0 }
+  @media (prefers-reduced-motion: no-preference) {
+    .step { transition: background-color 150ms ease-out }
+  }
+  @media (max-width: 800px) {
+    main { width: calc(100% - 32px); margin: 16px auto }
+    button, label { padding-inline: 10px }
+    .story { grid-template-columns: 110px minmax(0, 1fr); gap: 14px; padding: 16px }
+    .columns { font-size: .8125rem }
+  }
+  @media (max-width: 660px) {
+    .scenario, .actions { width: 100% }
+    label, .actions button { flex: auto; padding-inline: 6px; font-size: .875rem; gap: 5px }
+    #play { min-width: 92px }
+    .story { display: block; margin: 12px 0 6px; padding: 14px }
+    .progress { flex-direction: row; align-items: center; padding: 0; margin-bottom: 8px }
+    .track { width: 108px }
+    .story h2 { font-size: 1.0625rem }
+    .columns { display: block; padding: 10px 0 }
+    .columns > span:first-child { padding: 0 }
+    .actor, .lane, .signal { display: none }
+    .step { display: flex; justify-content: space-between; gap: 6px; padding: 2px 6px; font-size: .875rem }
+    .caption { gap: 7px; padding: 5px 0 }
+    .route { display: flex; flex: none; align-items: center; gap: 4px; font-size: .8125rem }
+    .route svg { width: 16px }
+    .mode { font-size: .75rem }
+    .brand { font-size: .875rem }
+    h1 { margin: 16px 0 }
+  }
+  @media (forced-colors: active) {
+    input:checked + label, .step[aria-current] { outline: 2px solid Highlight; outline-offset: -3px }
+    .signal .line, .signal::before, .track .filled { forced-color-adjust: none; background: CanvasText; color: CanvasText }
+  }
+  .map-help { margin: 16px 0 2px; color: var(--faint); font-size: .875rem }
+  .map {
+    position: relative; isolation: isolate; display: grid; align-items: center;
+    justify-items: center; grid-template-columns: repeat(3, minmax(0,1fr));
+    grid-template-rows: repeat(2, minmax(76px, auto)); row-gap: 48px;
+    margin-top: 6px; padding: 10px 0; border-block: 1px solid var(--rule);
+  }
+  .map > svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1 }
+  .wire { fill: none; stroke: var(--rail); stroke-width: 1.4; stroke-dasharray: 3 5 }
+  #route { fill: none; stroke: var(--accent); stroke-width: 3 }
+  #arrow path { fill: var(--accent); stroke: none }
+  #parcel { fill: var(--ink); stroke: var(--paper); stroke-width: 2.5 }
+  .station {
+    display: flex; flex-direction: column; gap: 3px; padding: 9px 5px;
+    min-height: 54px; background: var(--paper); width: min(78%, 170px);
+    color: var(--ink); text-align: center; line-height: 1.2;
+  }
+  .station svg { width: 19px; height: 19px; }
+  .station[data-end="from"] { border: 2px solid var(--accent); color: var(--accent) }
+  .station[data-end="to"] { border: 2px solid var(--accent); background: var(--accent); color: white }
+  .station[aria-expanded=true] { text-decoration: underline; text-underline-offset: 3px }
+  #inspector { padding: 12px 0; border-bottom: 1px solid var(--rule) }
+  #inspector strong, #inspector code { display: block }
+  #inspector p { margin: 4px 0 }
+  #inspector button { float: right; margin: 0 3px 4px 12px }
+  #handoff { margin: 0 0 8px; font: 600 .875rem/1.4 var(--mono); color: var(--accent) }
+  #chart { margin: 0 0 16px }
+  summary { cursor: pointer; padding: 12px 4px; min-height: 44px; color: var(--accent); font-weight: 600 }
+  summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px }
+  .step:focus-visible { outline-offset: -3px }
+  @media (max-width: 660px) {
+    .station { font-size: .8125rem; width: 83%; min-height: 59px }
+    .map { row-gap: 23px; grid-template-rows: repeat(2,minmax(70px,auto)) }
+    .map-help { margin-top: 12px }
+  }
+  @media (max-width: 480px) {
+    .map { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(3,minmax(58px,auto)); gap: 18px 0 }
+    .station { width: min(72%, 135px); min-height: 54px }
+    [data-actor="You"] { grid-area: 1 / 1 }
+    [data-actor="Page"] { grid-area: 2 / 1 }
+    [data-actor="Bank"] { grid-area: 1 / 2 }
+    [data-actor="Engine"] { grid-area: 2 / 2 }
+    [data-actor="History"] { grid-area: 3 / 1 }
+    [data-actor="File"] { grid-area: 3 / 2 }
+  }
+  @media (forced-colors: active) {
+    #route, .wire { stroke: CanvasText }
+    #parcel, #arrow path { fill: CanvasText }
+    .station[data-end="to"] { outline: 3px double Highlight }
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="mast">
+    <span class="brand">
+      <svg viewBox="0 0 24 24" aria-hidden="true">
+        <path d="M5 2h9l5 5v15H5z M14 2v6h5M9 12h6m-6 5h6"/>
+      </svg>
+      Blooms-VLITS
+    </span>
+    <span class="mode">SIMULATION</span>
+  </div>
+  <h1>How seven questions become a paper</h1>
+  <noscript>Enable JavaScript to play this offline simulation, or read the architecture notes in README.md.</noscript>
+  <div class="tools">
+    <div class="scenario" role="radiogroup" aria-label="Paper generation outcome">
+      <input type="radio" id="ready" name="path" checked><label for="ready">Generate</label>
+      <input type="radio" id="short" name="path"><label for="short">Short bank</label>
+      <input type="radio" id="total" name="path"><label for="total">Wrong total</label>
+    </div>
+    <div class="actions">
+      <button id="play">
+        <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2 18 10 4 18Z"/></svg>
+        <span>Play</span>
+      </button>
+      <button id="next">Step<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+      <button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg>Reset</button>
+    </div>
+  </div>
+  <p class="map-help" id="map-help">Follow the arrow, or select a component to inspect its role.</p>
+  <div class="map" role="group" aria-label="Paper generation components" aria-describedby="map-help">
+    <svg aria-hidden="true">
+      <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z"/></marker></defs>
+      <g id="connections"></g>
+      <path id="route" marker-end="url(#arrow)"/>
+      <circle id="parcel" r="5"/>
+    </svg>
+  </div>
+  <aside id="inspector" aria-label="Component details" hidden>
+    <button id="close-inspector">Close</button><strong></strong><p></p><code></code>
+  </aside>
+  <section class="story" aria-live="polite" aria-atomic="true" aria-label="Current step">
+    <div class="progress"><span id="count"></span><div class="track" aria-hidden="true"></div></div>
+    <div><p id="handoff"></p><div id="notes"></div></div>
+  </section>
+<details><summary id="sequence-title">Explore the steps</summary>
+    <div id="chart" role="group" aria-label="Paper planning and generation steps"></div>
+  </details>
+  <footer>This offline simulation uses example counts. It reads no question bank, runs no model and saves no paper.</footer>
+</main>
+<script>
+(() => {
+  const setup = [
+    ["You", "Page", "Set the paper", "Seven questions for 70 marks",
+      "On the Streamlit page, choose a subject and set the paper size. Each question will carry ten marks."],
+    ["Page", "Bank", "Load the bank", "Which questions are available?",
+      "The page loads the subject’s CSV and counts questions by Bloom level. The bank already has labels, so this step needs no classifier."]
+  ];
+  const plan = [
+    ["Page", "Engine", "Plan the mix", "Split the seven places",
+      "Ask for 50% Remember, 30% Apply and 20% Create. The other three levels get zero. The exact shares are 3.5, 2.1 and 1.4."],
+    ["Engine", "Page", "Round the counts", "Remember gets the last place",
+      "Rounding down gives six places. Remember has the largest remainder, so the plan calls for four Remember, two Apply and one Create question."]
+  ];
+  const paths = {
+    ready: [...setup, ...plan,
+      ["Page", "You", "Check coverage", "The plan fits the bank",
+        "The percentages add up to 100% and each level has enough questions. The page enables `Generate paper`."],
+      ["You", "Page", "Generate", "Use the plan on screen",
+        "Select `Generate paper`. The page passes the subject, question count, marks and percentages to the generator."],
+      ["Page", "Engine", "Build the paper", "Check the bank again",
+        "The generator reloads the CSV, normalizes the labels and samples rows for each level. It checks the count before shuffling the seven questions."],
+      ["Engine", "File", "Save the DOCX", "Write the questions and marks",
+        "The generator saves a timestamped Word document under `data/papers/`. Each question has a ten-mark label."],
+      ["Engine", "Page", "Return the path", "The page now knows where to look",
+        "The generator returns the saved file’s path. The page uses that path for history, download and preview."],
+      ["Page", "History", "Record the path", "Keep a record in SQLite",
+        "The page records the user, subject and relative path in `generated_papers`. It also keeps the last paper’s path in the current session."],
+      ["Page", "You", "Preview or save", "Read the finished paper",
+        "The page reads the saved document for the preview and offers its bytes through `Download .docx`. The history entry appears under `My papers`."]],
+    short: [...setup, ...plan,
+      ["Page", "You", "Flag a shortage", "Only one Apply question is available",
+        "The plan needs two. Even with plenty of Remember questions, the page leaves `Generate paper` disabled. Reduce the Apply share or the paper size."]],
+    total: [...setup,
+      ["You", "Page", "Change the mix", "The new mix leaves 10% unassigned",
+        "Set Remember to 50%, Apply to 30% and Create to 10%. Leave the other levels at zero."],
+      ["Page", "You", "Show the warning", "The mix adds up to 90%",
+        "The page still shows the plan, but `Generate paper` stays disabled. Raising Create to 20% fixes the total. The bank must also cover every level."]]
+  };
+
+  const symbols = {
+    You: "M15.5 7.5a3.5 3.5 0 1 1-7 0 3.5 3.5 0 0 1 7 0ZM5 20a7 7 0 0 1 14 0",
+    Page: "M2 4h20v16H2z M2 9h20 M6 6.5h.5m3 0h.5 M6 13h6m-6 3h10",
+    Bank: "M3 4h18v16H3z M3 9h18M3 14h18M10 9v11",
+    Engine: "M4 7h16M4 17h16M8 4v6m8 4v6",
+    File: "M5 2h9l5 5v15H5z M14 2v6h5M9 12h6m-6 5h6",
+    History: "M4 6a8 3 0 1 0 16 0 8 3 0 1 0-16 0v12c0 4 16 4 16 0V6 M4 12c0 4 16 4 16 0"
+  };
+  const get = selector => document.querySelector(selector);
+  const chart = get("#chart");
+  const play = get("#play");
+  const next = get("#next");
+  const track = get(".track");
+  const notes = get("#notes");
+  let steps, actors, position;
+
+  function icon(path) {
+    const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+    const shape = document.createElementNS(svg.namespaceURI, "path");
+    svg.setAttribute("viewBox", "0 0 24 24");
+    svg.setAttribute("aria-hidden", "true");
+    shape.setAttribute("d", path);
+    svg.append(shape);
+    return svg;
+  }
+
+  function span(name, text = "") {
+    const node = document.createElement("span");
+    node.className = name;
+    node.textContent = text;
+    return node;
+  }
+
+  const components = {
+    You: ["Faculty", "Choose the subject, paper size, marks and Bloom mix. Preview the finished paper or download its Word file.", "ui/user.py · generate"],
+    Page: ["Generate page", "Counts available questions and enables generation when the mix totals 100% and the bank covers every requested level.", "ui/user.py · generate"],
+    Engine: ["Paper generator", "Allocates whole questions by largest remainder. When generation is requested, it samples labeled rows, shuffles them and writes the paper.", "blooms/paper.py · calculate_questions_per_bloom / generate_question_paper"],
+    History: ["Paper history", "Stores the user, subject and relative file path in SQLite. My papers uses the saved path to find the document.", "blooms/db.py · record_paper"],
+    Bank: ["Subject CSV", "One CSV per subject supplies the questions and their existing Bloom labels. Generating from a labeled bank does not invoke the classifier.", "blooms/datasets.py · load_subject"],
+    File: ["Word document", "The generator writes a timestamped .docx under data/papers/. The page reads it for the preview and download.", "blooms/paper.py · generate_question_paper / read_paper"]
+  };
+  const wires = [["You","Page"], ["Page","Bank"], ["Page","Engine"], ["Engine","Bank"], ["Engine","File"], ["Page","History"]];
+  const map = get(".map");
+  const route = get("#route");
+  const parcel = get("#parcel");
+  const inspector = get("#inspector");
+  const stations = new Map();
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const duration = 5800;
+  let length = 0, elapsed = 0, started = 0, frame = null, inspected = null;
+
+  function closeInspector() {
+    if (inspected) stations.get(inspected).setAttribute("aria-expanded", "false");
+    inspected = null;
+    inspector.hidden = true;
+  }
+
+  function inspect(actor) {
+    const wasOpen = inspected === actor;
+    stop();
+    closeInspector();
+    if (wasOpen) return;
+    inspected = actor;
+    stations.get(actor).setAttribute("aria-expanded", "true");
+    const [name, description, source] = components[actor];
+    inspector.querySelector("strong").textContent = name;
+    inspector.querySelector("p").textContent = description;
+    inspector.querySelector("code").textContent = source;
+    inspector.hidden = false;
+  }
+
+  for (const [actor, [name]] of Object.entries(components)) {
+    const button = document.createElement("button");
+    button.className = "station";
+    button.dataset.actor = actor;
+    button.setAttribute("aria-controls", "inspector");
+    button.setAttribute("aria-expanded", "false");
+    button.append(icon(symbols[actor]), name);
+    button.addEventListener("click", () => inspect(actor));
+    stations.set(actor, button);
+    map.append(button);
+  }
+  get("#close-inspector").addEventListener("click", () => {
+    const button = stations.get(inspected);
+    closeInspector();
+    button.focus();
+  });
+
+  // Stop each connector at its two buttons, including after wrapping or zoom.
+  function pathBetween(a, b) {
+    const bounds = map.getBoundingClientRect();
+    const first = stations.get(a).getBoundingClientRect();
+    const last = stations.get(b).getBoundingClientRect();
+    const x = first.x + first.width / 2 - bounds.x;
+    const y = first.y + first.height / 2 - bounds.y - map.clientTop;
+    const dx = last.x + last.width / 2 - bounds.x - x;
+    const dy = last.y + last.height / 2 - bounds.y - map.clientTop - y;
+    const inset = r => Math.min(r.width / 2 / Math.abs(dx), r.height / 2 / Math.abs(dy)) + 2 / Math.hypot(dx, dy);
+    const p = inset(first), q = 1 - inset(last);
+    return "M" + (x + dx*p) + " " + (y + dy*p) + "L" + (x + dx*q) + " " + (y + dy*q);
+  }
+
+  function drawParcel() {
+    parcel.style.display = reduced.matches ? "none" : "";
+    if (reduced.matches) return;
+    const point = route.getPointAtLength(length * Math.min(elapsed / 2500, 1));
+    parcel.setAttribute("cx", point.x);
+    parcel.setAttribute("cy", point.y);
+  }
+
+  function drawMap() {
+    const [from, to] = steps[position];
+    const back = get("#connections");
+    back.replaceChildren(...wires.map(([a,b]) => {
+      const path = document.createElementNS(route.namespaceURI, "path");
+      path.setAttribute("class", "wire");
+      path.setAttribute("d", pathBetween(a,b));
+      return path;
+    }));
+    route.setAttribute("d", pathBetween(from, to));
+    length = route.getTotalLength();
+    drawParcel();
+  }
+  // Keep the explanation visible when readers select a later step.
+  const story = get(".story");
+  function fitStory() {
+    const height = story.offsetHeight;
+    const fits = height * 2 < innerHeight;
+    story.classList.toggle("pinned", fits);
+    get("details").style.setProperty("--clearance", (fits ? height + 8 : 8) + "px");
+  }
+  window.addEventListener("resize", fitStory);
+  new ResizeObserver(fitStory).observe(story);
+
+  const observer = new ResizeObserver(drawMap);
+  observer.observe(map);
+  for (const station of stations.values()) observer.observe(station);
+  reduced.addEventListener("change", drawParcel);
+
+  // One button per message keeps the same reading and tab order on both layouts.
+  function message([from, to, label], index) {
+    const row = document.createElement("button");
+    row.className = "step";
+    row.setAttribute("aria-label", "Step " + (index + 1) + ". " + label + ". " + from + " to " + to);
+    const caption = span("caption");
+    caption.append(span("index", index + 1), label);
+    row.append(caption);
+
+    const start = actors.indexOf(from);
+    const end = actors.indexOf(to);
+    actors.forEach((_, i) => {
+      const lane = span("lane");
+      lane.style.gridColumn = i + 2;
+      row.append(lane);
+    });
+    const signal = span(start < end ? "signal" : "signal reverse");
+    signal.append(span("line"));
+    signal.style.gridColumn = (Math.min(start, end) + 2) + " / " + (Math.max(start, end) + 3);
+    signal.style.setProperty("--span", Math.abs(end - start) + 1);
+    const route = span("route");
+    route.append(from, icon("M3 12h17m-7-7 7 7-7 7"), to);
+    row.append(signal, route);
+    row.addEventListener("click", () => seek(index));
+    return row;
+  }
+
+  function note([, , , title, detail]) {
+    const block = document.createElement("div");
+    const heading = document.createElement("h2");
+    heading.textContent = title;
+    const text = document.createElement("p");
+    // Backticks in the local trace mark short code references.
+    detail.split("`").forEach((part, i) => {
+      const token = document.createElement("code");
+      token.textContent = part;
+      text.append(i % 2 ? token : part);
+    });
+    block.append(heading, text);
+    return block;
+  }
+
+  function choosePath() {
+    closeInspector();
+    steps = paths[get("input:checked").id];
+    actors = Object.keys(symbols).filter(name => steps.some(([a, b]) => name === a || name === b));
+    const columns = document.createElement("div");
+    columns.className = "columns";
+    columns.setAttribute("aria-hidden", "true");
+    columns.append(span("", "Select a step"));
+    for (const actor of actors) {
+      const heading = span("actor", actor);
+      heading.prepend(icon(symbols[actor]));
+      columns.append(heading);
+    }
+    chart.style.setProperty("--lanes", actors.length);
+    chart.replaceChildren(columns, ...steps.map(message));
+    track.replaceChildren(...steps.map(() => span("")));
+    notes.replaceChildren(...steps.map(note));
+    get("#sequence-title").textContent = "Explore all " + steps.length + " steps";
+    seek(0);
+  }
+
+  function show(index) {
+    position = index;
+    const [from, to] = steps[index];
+    const last = index === steps.length - 1;
+    elapsed = 0;
+    for (const [name, button] of stations) {
+      if (name === from || name === to) button.dataset.end = name === from ? "from" : "to";
+      else delete button.dataset.end;
+    }
+    get("#handoff").textContent = components[from][0] + " → " + components[to][0] + " · " + steps[index][2];
+    drawMap();
+    next.disabled = last;
+    get("#count").textContent = "Step " + (index + 1) + " of " + steps.length;
+    chart.querySelectorAll(".actor").forEach((heading, i) => {
+      heading.classList.toggle("current", actors[i] === from || actors[i] === to);
+    });
+    chart.querySelectorAll(".step").forEach((row, i) => {
+      if (i === index) row.setAttribute("aria-current", "step");
+      else row.removeAttribute("aria-current");
+      row.classList.toggle("finished", i < index);
+      notes.children[i].classList.toggle("active", i === index);
+      track.children[i].classList.toggle("filled", i <= index);
+    });
+  }
+
+
+  function setPlayLabel(running) {
+    play.querySelector("span").textContent = running ? "Pause" : elapsed >= duration && position === steps.length - 1 ? "Replay" : "Play";
+    play.querySelector("path").setAttribute("d", running ? "M4 3h4v14H4z M12 3h4v14h-4z" : "M4 2 18 10 4 18Z");
+  }
+
+  function stop() {
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+    setPlayLabel(false);
+  }
+
+  function seek(index) {
+    stop();
+    closeInspector();
+    show(index);
+    setPlayLabel(false);
+  }
+
+  function tick(now) {
+    elapsed = Math.min(now - started, duration);
+    if (!reduced.matches) drawParcel();
+    if (elapsed >= duration) {
+      if (position === steps.length - 1) return stop();
+      show(position + 1);
+      started = now;
+    }
+    frame = requestAnimationFrame(tick);
+  }
+
+  play.addEventListener("click", () => {
+    if (frame !== null) return stop();
+    closeInspector();
+    if (elapsed >= duration && position === steps.length - 1) show(0);
+    started = performance.now() - elapsed;
+    setPlayLabel(true);
+    frame = requestAnimationFrame(tick);
+  });
+  next.addEventListener("click", () => seek(position + 1));
+  get("#reset").addEventListener("click", () => seek(0));
+  get(".scenario").addEventListener("change", choosePath);
+  document.addEventListener("visibilitychange", () => { if (document.hidden) stop() });
+  choosePath();
+})();
+</script>
+</body>
+</html>
