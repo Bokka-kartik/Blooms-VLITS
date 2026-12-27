@@ -83,7 +83,6 @@
   #notes .active { visibility: visible }
   #notes p { margin: 0; max-width: 74ch }
   code { font: .93em var(--mono); color: var(--accent) }
-  .pinned { position: sticky; top: 0; z-index: 2 }
   .step { scroll-margin-top: var(--clearance, 8px) }
   #chart { --caption: clamp(204px, 28%, 260px) }
   .columns, .step {
@@ -158,6 +157,56 @@
     input:checked + label, .step[aria-current] { outline: 2px solid Highlight; outline-offset: -3px }
     .signal .line, .signal::before, .track .filled { forced-color-adjust: none; background: CanvasText; color: CanvasText }
   }
+  .map-help { margin: 16px 0 2px; color: var(--faint); font-size: .875rem }
+  .map {
+    position: relative; isolation: isolate; display: grid; align-items: center;
+    justify-items: center; grid-template-columns: repeat(3, minmax(0,1fr));
+    grid-template-rows: repeat(2, minmax(76px, auto)); row-gap: 48px;
+    margin-top: 6px; padding: 10px 0; border-block: 1px solid var(--rule);
+  }
+  .map > svg { position: absolute; inset: 0; width: 100%; height: 100%; z-index: -1 }
+  .wire { fill: none; stroke: var(--rail); stroke-width: 1.4; stroke-dasharray: 3 5 }
+  #route { fill: none; stroke: var(--accent); stroke-width: 3 }
+  #arrow path { fill: var(--accent); stroke: none }
+  #parcel { fill: var(--ink); stroke: var(--paper); stroke-width: 2.5 }
+  .station {
+    display: flex; flex-direction: column; gap: 3px; padding: 9px 5px;
+    min-height: 54px; background: var(--paper); width: min(78%, 170px);
+    color: var(--ink); text-align: center; line-height: 1.2;
+  }
+  .station svg { width: 19px; height: 19px; }
+  .station[data-end="from"] { border: 2px solid var(--accent); color: var(--accent) }
+  .station[data-end="to"] { border: 2px solid var(--accent); background: var(--accent); color: white }
+  .station[aria-expanded=true] { text-decoration: underline; text-underline-offset: 3px }
+  #inspector { padding: 12px 0; border-bottom: 1px solid var(--rule) }
+  #inspector strong, #inspector code { display: block }
+  #inspector p { margin: 4px 0 }
+  #inspector button { float: right; margin: 0 3px 4px 12px }
+  #handoff { margin: 0 0 8px; font: 600 .875rem/1.4 var(--mono); color: var(--accent) }
+  #chart { margin: 0 0 16px }
+  summary { cursor: pointer; padding: 12px 4px; min-height: 44px; color: var(--accent); font-weight: 600 }
+  summary:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px }
+  .step:focus-visible { outline-offset: -3px }
+  @media (max-width: 660px) {
+    .station { font-size: .8125rem; width: 83%; min-height: 59px }
+    .map { row-gap: 23px; grid-template-rows: repeat(2,minmax(70px,auto)) }
+    .map-help { margin-top: 12px }
+  }
+  @media (max-width: 480px) {
+    .map { grid-template-columns: repeat(2,minmax(0,1fr)); grid-template-rows: repeat(3,minmax(58px,auto)); gap: 18px 0 }
+    .station { width: min(72%, 135px); min-height: 54px }
+    [data-actor="You"] { grid-area: 1 / 1 }
+    [data-actor="Page"] { grid-area: 1 / 2 }
+    [data-actor="Bank"] { grid-area: 2 / 1 }
+    [data-actor="Engine"] { grid-area: 2 / 2 }
+    [data-actor="History"] { grid-area: 3 / 1 }
+    [data-actor="File"] { grid-area: 3 / 2 }
+  }
+  @media (forced-colors: active) {
+    #route, .wire { stroke: CanvasText }
+    #parcel, #arrow path { fill: CanvasText }
+    .station[data-end="to"] { outline: 3px double Highlight }
+  }
 </style>
 </head>
 <body>
@@ -184,15 +233,29 @@
         <svg viewBox="0 0 20 20" aria-hidden="true"><path d="M4 2 18 10 4 18Z"/></svg>
         <span>Play</span>
       </button>
-      <button id="next">Next<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
+      <button id="next">Step<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14m-6-6 6 6-6 6"/></svg></button>
       <button id="reset"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 5v6h6M4 11a8 8 0 1 1 2 7"/></svg>Reset</button>
     </div>
   </div>
+  <p class="map-help" id="map-help">Follow the arrow, or select a component to inspect its role.</p>
+  <div class="map" role="group" aria-label="Paper generation components" aria-describedby="map-help">
+    <svg aria-hidden="true">
+      <defs><marker id="arrow" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto" markerUnits="userSpaceOnUse"><path d="M0 0L8 4L0 8Z"/></marker></defs>
+      <g id="connections"></g>
+      <path id="route" marker-end="url(#arrow)"/>
+      <circle id="parcel" r="5"/>
+    </svg>
+  </div>
+  <aside id="inspector" aria-label="Component details" hidden>
+    <button id="close-inspector">Close</button><strong></strong><p></p><code></code>
+  </aside>
   <section class="story" aria-live="polite" aria-atomic="true" aria-label="Current step">
     <div class="progress"><span id="count"></span><div class="track" aria-hidden="true"></div></div>
-    <div id="notes"></div>
+    <div><p id="handoff"></p><div id="notes"></div></div>
   </section>
-  <div id="chart" role="group" aria-label="Paper planning and generation steps"></div>
+<details><summary id="sequence-title">Explore the steps</summary>
+    <div id="chart" role="group" aria-label="Paper planning and generation steps"></div>
+  </details>
   <footer>This offline simulation uses example counts. It reads no question bank, runs no model and saves no paper.</footer>
 </main>
 <script>
@@ -249,8 +312,7 @@
   const next = get("#next");
   const track = get(".track");
   const notes = get("#notes");
-  const story = get(".story");
-  let steps, actors, position, timer;
+  let steps, actors, position;
 
   function icon(path) {
     const svg = document.createElementNS("http://www.w3.org/2000/svg", "svg");
@@ -268,6 +330,101 @@
     node.textContent = text;
     return node;
   }
+
+  const components = {
+    You: ["Faculty", "Choose the subject, paper size, marks and Bloom mix. Preview the finished paper or download its Word file.", "ui/user.py · generate"],
+    Page: ["Generate page", "Counts available questions and enables generation when the mix totals 100% and the bank covers every requested level.", "ui/user.py · generate"],
+    Engine: ["Paper generator", "Allocates whole questions by largest remainder. When generation is requested, it samples labeled rows, shuffles them and writes the paper.", "blooms/paper.py · calculate_questions_per_bloom / generate_question_paper"],
+    History: ["Paper history", "Stores the user, subject and relative file path in SQLite. My papers uses the saved path to find the document.", "blooms/db.py · record_paper"],
+    Bank: ["Subject CSV", "One CSV per subject supplies the questions and their existing Bloom labels. Generating from a labeled bank does not invoke the classifier.", "blooms/datasets.py · load_subject"],
+    File: ["Word document", "The generator writes a timestamped .docx under data/papers/. The page reads it for the preview and download.", "blooms/paper.py · generate_question_paper / read_paper"]
+  };
+  const wires = [["You","Page"], ["Page","Bank"], ["Page","Engine"], ["Engine","Bank"], ["Engine","File"], ["Page","History"]];
+  const map = get(".map");
+  const route = get("#route");
+  const parcel = get("#parcel");
+  const inspector = get("#inspector");
+  const stations = new Map();
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const duration = 5800;
+  let length = 0, elapsed = 0, started = 0, frame = null, inspected = null;
+
+  function closeInspector() {
+    if (inspected) stations.get(inspected).setAttribute("aria-expanded", "false");
+    inspected = null;
+    inspector.hidden = true;
+  }
+
+  function inspect(actor) {
+    const wasOpen = inspected === actor;
+    stop();
+    closeInspector();
+    if (wasOpen) return;
+    inspected = actor;
+    stations.get(actor).setAttribute("aria-expanded", "true");
+    const [name, description, source] = components[actor];
+    inspector.querySelector("strong").textContent = name;
+    inspector.querySelector("p").textContent = description;
+    inspector.querySelector("code").textContent = source;
+    inspector.hidden = false;
+  }
+
+  for (const [actor, [name]] of Object.entries(components)) {
+    const button = document.createElement("button");
+    button.className = "station";
+    button.dataset.actor = actor;
+    button.setAttribute("aria-controls", "inspector");
+    button.setAttribute("aria-expanded", "false");
+    button.append(icon(symbols[actor]), name);
+    button.addEventListener("click", () => inspect(actor));
+    stations.set(actor, button);
+    map.append(button);
+  }
+  get("#close-inspector").addEventListener("click", () => {
+    const button = stations.get(inspected);
+    closeInspector();
+    button.focus();
+  });
+
+  // Stop each connector at its two buttons, including after wrapping or zoom.
+  function pathBetween(a, b) {
+    const bounds = map.getBoundingClientRect();
+    const first = stations.get(a).getBoundingClientRect();
+    const last = stations.get(b).getBoundingClientRect();
+    const x = first.x + first.width / 2 - bounds.x;
+    const y = first.y + first.height / 2 - bounds.y - map.clientTop;
+    const dx = last.x + last.width / 2 - bounds.x - x;
+    const dy = last.y + last.height / 2 - bounds.y - map.clientTop - y;
+    const inset = r => Math.min(r.width / 2 / Math.abs(dx), r.height / 2 / Math.abs(dy)) + 2 / Math.hypot(dx, dy);
+    const p = inset(first), q = 1 - inset(last);
+    return "M" + (x + dx*p) + " " + (y + dy*p) + "L" + (x + dx*q) + " " + (y + dy*q);
+  }
+
+  function drawParcel() {
+    parcel.style.display = reduced.matches ? "none" : "";
+    if (reduced.matches) return;
+    const point = route.getPointAtLength(length * Math.min(elapsed / 2500, 1));
+    parcel.setAttribute("cx", point.x);
+    parcel.setAttribute("cy", point.y);
+  }
+
+  function drawMap() {
+    const [from, to] = steps[position];
+    const back = get("#connections");
+    back.replaceChildren(...wires.map(([a,b]) => {
+      const path = document.createElementNS(route.namespaceURI, "path");
+      path.setAttribute("class", "wire");
+      path.setAttribute("d", pathBetween(a,b));
+      return path;
+    }));
+    route.setAttribute("d", pathBetween(from, to));
+    length = route.getTotalLength();
+    drawParcel();
+  }
+  const observer = new ResizeObserver(drawMap);
+  observer.observe(map);
+  for (const station of stations.values()) observer.observe(station);
+  reduced.addEventListener("change", drawParcel);
 
   // One button per message keeps the same reading and tab order on both layouts.
   function message([from, to, label], index) {
@@ -312,7 +469,7 @@
   }
 
   function choosePath() {
-    stop();
+    closeInspector();
     steps = paths[get("input:checked").id];
     actors = Object.keys(symbols).filter(name => steps.some(([a, b]) => name === a || name === b));
     const columns = document.createElement("div");
@@ -328,14 +485,21 @@
     chart.replaceChildren(columns, ...steps.map(message));
     track.replaceChildren(...steps.map(() => span("")));
     notes.replaceChildren(...steps.map(note));
-    show(0);
+    get("#sequence-title").textContent = "Explore all " + steps.length + " steps";
+    seek(0);
   }
 
   function show(index) {
     position = index;
     const [from, to] = steps[index];
     const last = index === steps.length - 1;
-    if (last) stop();
+    elapsed = 0;
+    for (const [name, button] of stations) {
+      if (name === from || name === to) button.dataset.end = name === from ? "from" : "to";
+      else delete button.dataset.end;
+    }
+    get("#handoff").textContent = components[from][0] + " → " + components[to][0] + " · " + steps[index][2];
+    drawMap();
     next.disabled = last;
     get("#count").textContent = "Step " + (index + 1) + " of " + steps.length;
     chart.querySelectorAll(".actor").forEach((heading, i) => {
@@ -350,34 +514,43 @@
     });
   }
 
+
+  function setPlayLabel(running) {
+    play.querySelector("span").textContent = running ? "Pause" : elapsed >= duration && position === steps.length - 1 ? "Replay" : "Play";
+    play.querySelector("path").setAttribute("d", running ? "M4 3h4v14H4z M12 3h4v14h-4z" : "M4 2 18 10 4 18Z");
+  }
+
   function stop() {
-    clearInterval(timer);
-    timer = null;
-    play.querySelector("span").textContent = "Play";
-    play.querySelector("path").setAttribute("d", "M4 2 18 10 4 18Z");
+    if (frame !== null) cancelAnimationFrame(frame);
+    frame = null;
+    setPlayLabel(false);
   }
 
   function seek(index) {
     stop();
+    closeInspector();
     show(index);
+    setPlayLabel(false);
   }
 
-  // Keep the explanation in view only when half the screen remains for steps.
-  function fitStory() {
-    const height = story.offsetHeight;
-    const fits = height * 2 < innerHeight;
-    story.classList.toggle("pinned", fits);
-    chart.style.setProperty("--clearance", (fits ? height + 8 : 8) + "px");
+  function tick(now) {
+    elapsed = Math.min(now - started, duration);
+    if (!reduced.matches) drawParcel();
+    if (elapsed >= duration) {
+      if (position === steps.length - 1) return stop();
+      show(position + 1);
+      started = now;
+    }
+    frame = requestAnimationFrame(tick);
   }
-  window.addEventListener("resize", fitStory);
-  new ResizeObserver(fitStory).observe(story);
 
   play.addEventListener("click", () => {
-    if (timer) return stop();
-    if (position === steps.length - 1) show(0);
-    play.querySelector("span").textContent = "Pause";
-    play.querySelector("path").setAttribute("d", "M4 3h4v14H4z M12 3h4v14h-4z");
-    timer = setInterval(() => show(position + 1), 6500);
+    if (frame !== null) return stop();
+    closeInspector();
+    if (elapsed >= duration && position === steps.length - 1) show(0);
+    started = performance.now() - elapsed;
+    setPlayLabel(true);
+    frame = requestAnimationFrame(tick);
   });
   next.addEventListener("click", () => seek(position + 1));
   get("#reset").addEventListener("click", () => seek(0));

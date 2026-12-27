@@ -2,7 +2,7 @@
 
 [Open the simulation](walkthrough.html) · [View the diagram](overview.svg)
 
-Download the raw HTML and open it locally. Pick an outcome, then select a numbered step or use **Next**. **Play** advances automatically, **Pause** stops playback and **Reset** returns to the first step. You can use Tab, arrow keys and Enter or Space. The simulation uses example counts and never reads or writes app data.
+On GitHub, select **Download raw file** on the HTML file, then open it in your browser. From a checkout, open `docs/architecture/walkthrough.html`. Choose an outcome and press **Play** to follow the active transfer. **Pause** holds its position, **Step** advances once and **Reset** returns to the start. Select any component for its role and source, or expand the step list to jump to a handoff. The arrow and sender/recipient text remain visible with reduced motion. The offline simulation uses example counts.
 
 Source snapshot for `main` at [`00b7755b9b2d65b3704c9a2fa4ec867ed64f7c18`](https://github.com/Bokka-kartik/Blooms-VLITS/tree/00b7755b9b2d65b3704c9a2fa4ec867ed64f7c18). The links below follow this checkout.
 
