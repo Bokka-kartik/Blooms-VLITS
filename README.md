@@ -31,6 +31,16 @@ Faculty have to make sure exam papers cover the right cognitive levels, from sim
 - **Light and dark themes** in a calm, classic palette (⋮ menu → Light / Dark / System).
 - **Guided tour** that walks new users through the workflow.
 
+## How a paper comes together
+
+Streamlit checks the requested Bloom mix against a subject’s CSV bank. The generator samples questions and writes a Word document. SQLite keeps the path so you can find it again under **My papers**.
+
+![The Generate paper page checks a CSV bank, calls the paper generator and records the saved document’s path in SQLite.](docs/architecture/overview.svg)
+
+[Walk through a seven-question paper](docs/architecture/walkthrough.html) · [Architecture notes and source links](docs/architecture/README.md)
+
+Download the raw HTML and open it locally in a browser. The simulation works offline without Streamlit, a question bank or the model.
+
 ## Getting started
 
 ```bash

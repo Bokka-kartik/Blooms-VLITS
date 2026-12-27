@@ -1,0 +1,68 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 448" width="1000" height="448"
+     role="img" aria-labelledby="title desc">
+  <title id="title">How Blooms-VLITS generates a question paper</title>
+  <desc id="desc">The Streamlit page checks a subject bank against the plan. When the mix totals 100% and every level has enough questions, the generator reloads the bank and saves a Word file. The page records its path in SQLite and shows the file for preview and download.</desc>
+  <defs>
+    <marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto">
+      <path fill="#465268" d="M0 0 10 5 0 10Z"/>
+    </marker>
+    <style>
+      text { font-family: "Segoe UI", Arial, sans-serif; font-size: 19px; fill: #465268; text-anchor: middle }
+      .name { font-family: Georgia, serif; font-size: 22px; font-weight: 650; fill: #1f2a44 }
+      .edge { stroke: #465268; stroke-width: 2.2; fill: none; marker-end: url(#arrow) }
+      .node { fill: white; stroke: #636f79; stroke-width: 1.6 }
+      .icon { stroke: #2b6763; stroke-width: 2.3; fill: none; stroke-linecap: round; stroke-linejoin: round }
+      .optional { stroke-dasharray: 6 5 }
+      .light { fill: white }
+    </style>
+  </defs>
+  <rect width="1000" height="448" fill="#f0ece3" rx="12"/>
+
+  <g id="bank">
+    <rect class="node" x="24" y="96" width="244" height="104" rx="8"/>
+    <path class="icon" d="M43 124h24v22H43z M43 131h24 M43 138h24 M51 131v15"/>
+    <text class="name" x="164" y="143">Question bank</text>
+    <text x="146" y="176">One CSV per subject</text>
+  </g>
+  <g id="page">
+    <rect x="368" y="96" width="264" height="104" rx="8" fill="#2b6763"/>
+    <text class="name light" x="500" y="143">Streamlit page</text>
+    <text class="light" x="500" y="176">Checks mix and supply</text>
+    <path class="edge" d="M368 148H271"/>
+    <text x="318" y="136">reads</text>
+  </g>
+  <g id="generator">
+    <rect class="node" x="732" y="96" width="244" height="104" rx="8"/>
+    <text class="name" x="854" y="143">Paper generator</text>
+    <text x="854" y="176">Samples by level</text>
+    <path class="edge" d="M632 148H729"/>
+    <text x="682" y="136">calls</text>
+    <path class="edge" d="M854 96V65q0-12-12-12H158q-12 0-12 12v28"/>
+    <text x="500" y="40">reloads the bank before sampling</text>
+  </g>
+  <g id="history">
+    <path class="edge" d="M412 200v40q0 12-12 12H158q-12 0-12 12v49"/>
+    <text x="278" y="240">records the saved path</text>
+    <rect class="node" x="24" y="316" width="244" height="104" rx="8"/>
+    <path class="icon" d="M51 349a13 5 0 1 0 26 0 13 5 0 1 0-26 0v18c0 7 26 7 26 0v-18 M51 358c0 7 26 7 26 0"/>
+    <text class="name" x="166" y="363">SQLite history</text>
+    <text x="146" y="396">My papers</text>
+  </g>
+  <g id="document">
+    <path class="edge" d="M854 200V313"/>
+    <text x="902" y="264">saves</text>
+    <rect class="node" x="732" y="316" width="244" height="104" rx="8"/>
+    <path class="icon" d="M768 341h14l8 8v19h-22z M782 341v9h8 M774 355h10m-10 6h10"/>
+    <text class="name" x="874" y="363">Word file</text>
+    <text x="854" y="396">data/papers/</text>
+  </g>
+  <g id="result">
+    <path class="edge" d="M500 200V313"/>
+    <text x="574" y="264">shows paper</text>
+    <rect x="368" y="316" width="264" height="104" rx="8" fill="#e0eeea" stroke="#2b6763" stroke-width="2"/>
+    <text class="name" x="500" y="363">Paper preview</text>
+    <text x="500" y="396">Download .docx</text>
+    <path class="edge" d="M732 368H635"/>
+    <text x="682" y="356">content</text>
+  </g>
+</svg>
