@@ -1,6 +1,6 @@
 streamlit>=1.50
-torch>=2.5
-transformers>=4.30
+torch>=2.14.1
+transformers>=5.20.2
 pandas
 python-docx
 PyMuPDF
